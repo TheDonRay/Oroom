@@ -4,11 +4,15 @@ import cors from 'cors';
 import { clerkMiddleware } from '@clerk/express';
 import { env } from './config/env.js';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
+import { requestLogger } from './middlewares/requestLogger.js';
 
 // import routes here
 import webhookRoutes from './routes/webhookRoutes.js';
 
 const app = express();
+
+// request logging first, so every request is logged (webhooks and early failures included)
+app.use(requestLogger);
 
 // security + incoming request middleware
 app.use(helmet());
