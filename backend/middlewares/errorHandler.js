@@ -11,7 +11,8 @@ export function notFound(req, res) {
 export function errorHandler(err, req, res, next) {
     const status = err.status || err.statusCode || 500;
 
-    if (status >= 500) console.error(err);
+    // req.log tags the error with the request ID that caused it
+    if (status >= 500) req.log.error({ err }, 'Unhandled error');
 
     res.status(status).json({
         error: status >= 500 && env.isProduction

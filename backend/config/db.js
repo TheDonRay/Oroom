@@ -1,10 +1,11 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
+import { logger } from './logger.js';
 
 export async function connectDB() {
-    mongoose.connection.on('disconnected', () => console.warn('MongoDB disconnected'));
-    mongoose.connection.on('reconnected', () => console.log('MongoDB reconnected'));
-    mongoose.connection.on('error', (err) => console.error('MongoDB error:', err.message));
+    mongoose.connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
+    mongoose.connection.on('reconnected', () => logger.info('MongoDB reconnected'));
+    mongoose.connection.on('error', (err) => logger.error({ err }, 'MongoDB error'));
 
     await mongoose.connect(env.MONGO_URI, {
         dbName: env.MONGO_DB_NAME,
@@ -12,7 +13,7 @@ export async function connectDB() {
     });
 
     const { host, name } = mongoose.connection;
-    console.log(`MongoDB connected: ${host}/${name}`);
+    logger.info(`MongoDB connected: ${host}/${name}`);
 }
 
 export async function disconnectDB() {

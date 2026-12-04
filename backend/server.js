@@ -2,6 +2,7 @@
 // and validated in config/env.js.
 import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
+import { logger } from './config/logger.js';
 import app from './app.js';
 
 async function start() {
@@ -9,17 +10,17 @@ async function start() {
         // awaits db connection here 
         await connectDB();
     } catch (err) {
-        console.error('Failed to connect to MongoDB:', err.message);
+        logger.fatal({ err }, 'Failed to connect to MongoDB');
         process.exit(1);
     }
 
     const server = app.listen(env.PORT, () => {
-        console.log(`Server successfully running on: http://localhost:${env.PORT}`);
+        logger.info(`Server running on http://localhost:${env.PORT}`);
     });
 
     // Graceful shutdown: stop accepting requests, then close the DB connection
     const shutdown = (signal) => {
-        console.log(`${signal} received, shutting down...`);
+        logger.info(`${signal} received, shutting down...`);
         server.close(async () => {
             await disconnectDB();
             process.exit(0);
